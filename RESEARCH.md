@@ -75,6 +75,7 @@ A theoretical possibility is never presented as a working feature. Where somethi
 | S32 | s-uryansh/vanguard-linux-poc (GitHub) | 2026 | C | Third-party attestation proof of concept |
 | S33 | KitGuru / Neowin, League of Legends leaving GeForce NOW | 2024 | B | Cloud gaming and Vanguard |
 | S34 | Wikipedia, "Riot Vanguard" | seen 2026-11 | B | Vanguard On-Demand release date |
+| S35 | Riot Support, "Vanguard Error Codes (2XKO)" — support-2xko.riotgames.com | undated, seen 2026-11 | A- | 2XKO uses Vanguard (title seen in search results; page not read) |
 
 ## 4. What Riot has published about Vanguard
 
@@ -210,7 +211,7 @@ Statuses below are **documented from sources**, not tested by this project.
 | VALORANT | Vanguard | Blocked | Vanguard required [S3]; listed "Denied" [S28] | A / C |
 | League of Legends | Vanguard (since 2024) | Blocked | Riot's own statement [S1] | A |
 | Teamfight Tactics (PC) | Vanguard, through the League client | Blocked on desktop | Shares the League client *(background)*; community hub marks it as limited [S30] | C |
-| 2XKO | Vanguard | Blocked | Riot publishes Vanguard error codes for 2XKO; listed "Broken" [S29] | B |
+| 2XKO | Vanguard | Blocked | Riot publishes Vanguard error codes for 2XKO [S35]; listed "Broken" [S29] | B |
 | Legends of Runeterra | No Vanguard requirement found | Reported to run through Wine/Proton; a regression is reported since Riot Client v142 (October 2026) | Community reports only [S30] [S31] | C |
 | Wild Rift | n/a | Not applicable (mobile title) | — | — |
 

@@ -1,0 +1,174 @@
+# Compatibility of Riot Games titles on Linux.
+#
+# Every status here is DOCUMENTED FROM SOURCES. Nothing was tested by the
+# Tuxgate project. Each entry cites sources from data/sources.toml.
+#
+# status:
+#   "blocked"          an external requirement prevents the game from running
+#   "reported-working" community reports say it runs; not verified here
+#   "reported-broken"  community reports say it does not run; no stated blocker
+#   "mixed-reports"    community reports disagree or changed recently
+#   "not-applicable"   not a desktop title
+#   "unknown"          no usable information
+#
+# basis:
+#   "documented"  stated by a primary or reputable secondary source
+#   "inferred"    follows from documented facts, but not stated as such
+#   "community"   community reports only
+
+schema_version = 1
+updated = "2026-11-28"
+
+[[game]]
+id = "valorant"
+name = "VALORANT"
+aliases = ["val"]
+platform = "pc"
+anti_cheat = "Riot Vanguard (Windows kernel driver)"
+status = "blocked"
+basis = "documented"
+summary = "Cannot run on Linux. It requires Riot Vanguard, which exists only for Windows."
+details = [
+    "Vanguard relies on Windows security features: TPM 2.0, Secure Boot, Memory Integrity (HVCI/VBS) and IOMMU.",
+    "Wine and Proton do not support kernel-space anti-cheat.",
+    "Riot refuses virtual machines.",
+]
+ways_to_play = [
+    "Dual boot: play on Windows installed on the same machine. See `tuxgate windows detect`.",
+]
+
+[[game.evidence]]
+source = "S3"
+claim = "Vanguard may require TPM 2.0, Secure Boot, Memory Integrity and IOMMU, described as Windows security features."
+
+[[game.evidence]]
+source = "S7"
+claim = "Kernel-space anti-cheat solutions are not supported under Proton."
+
+[[game.evidence]]
+source = "S5"
+claim = "Vanguard does not allow virtual machines."
+
+[[game.evidence]]
+source = "S28"
+claim = "Listed as Denied."
+
+[[game]]
+id = "league-of-legends"
+name = "League of Legends"
+aliases = ["lol", "league"]
+platform = "pc"
+anti_cheat = "Riot Vanguard (Windows kernel driver), since 2024"
+status = "blocked"
+basis = "documented"
+summary = "Cannot run on Linux since Vanguard became mandatory in 2024. Riot has stated it does not support Linux."
+details = [
+    "Riot wrote that the Wine-based setup cannot satisfy the Vanguard driver requirements.",
+    "Riot's stated reason: Linux did not let it attest boot state or kernel modules.",
+    "The game worked through Wine before Vanguard; that is no longer the case.",
+]
+ways_to_play = [
+    "Dual boot: play on Windows installed on the same machine. See `tuxgate windows detect`.",
+]
+
+[[game.evidence]]
+source = "S1"
+claim = "Riot states it has never officially supported Linux and that the Wine-based implementation cannot satisfy the Vanguard driver requirements."
+
+[[game.evidence]]
+source = "S7"
+claim = "Kernel-space anti-cheat solutions are not supported under Proton."
+
+[[game.evidence]]
+source = "S5"
+claim = "Vanguard does not allow virtual machines."
+
+[[game.evidence]]
+source = "S33"
+claim = "Withdrawn from GeForce NOW in 2024 because Vanguard does not support virtual machines."
+
+[[game]]
+id = "teamfight-tactics"
+name = "Teamfight Tactics"
+aliases = ["tft"]
+platform = "pc"
+anti_cheat = "Riot Vanguard, through the League of Legends client"
+status = "blocked"
+basis = "inferred"
+summary = "Blocked on desktop: the PC version is played through the League of Legends client, which requires Vanguard."
+details = [
+    "This follows from the League of Legends requirement; no source read for this project states it separately for Teamfight Tactics.",
+    "The mobile version is a separate Android and iOS application, outside the scope of this project.",
+]
+ways_to_play = [
+    "Dual boot: play on Windows installed on the same machine. See `tuxgate windows detect`.",
+]
+
+[[game.evidence]]
+source = "S1"
+claim = "The League of Legends client requires Vanguard."
+
+[[game.evidence]]
+source = "S30"
+claim = "The community hub marks Teamfight Tactics as limited on Linux."
+
+[[game]]
+id = "2xko"
+name = "2XKO"
+aliases = []
+platform = "pc"
+anti_cheat = "Riot Vanguard (Windows kernel driver)"
+status = "blocked"
+basis = "documented"
+summary = "Cannot run on Linux. It requires Riot Vanguard."
+details = [
+    "Riot publishes Vanguard error codes specifically for 2XKO.",
+]
+ways_to_play = [
+    "Dual boot: play on Windows installed on the same machine. See `tuxgate windows detect`.",
+]
+
+[[game.evidence]]
+source = "S29"
+claim = "Anti-cheat listed as Vanguard, status Broken."
+
+[[game.evidence]]
+source = "S35"
+claim = "Riot's 2XKO support site has a Vanguard error code article."
+
+[[game]]
+id = "legends-of-runeterra"
+name = "Legends of Runeterra"
+aliases = ["lor", "runeterra"]
+platform = "pc"
+status = "mixed-reports"
+basis = "community"
+summary = "Community reports say it runs through Wine or Proton, but a regression is reported since Riot Client v142 (October 2026). Not tested by this project."
+details = [
+    "No Vanguard requirement was found for this title. This was not confirmed from a primary source.",
+    "A community project reports that the Riot Client update of October 2026 broke it on stock Wine and Proton.",
+    "Riot does not support this configuration; it can stop working with any client update.",
+]
+ways_to_play = [
+    "Wine or Proton through a launcher such as Lutris, at your own risk and without support.",
+    "Dual boot: play on Windows installed on the same machine.",
+]
+
+[[game.evidence]]
+source = "S30"
+claim = "Desktop version listed as fully playable through Lutris."
+
+[[game.evidence]]
+source = "S31"
+claim = "Reports that Riot Client v142 (October 2026) broke the game on stock Wine and Proton."
+
+[[game]]
+id = "wild-rift"
+name = "League of Legends: Wild Rift"
+aliases = ["wildrift"]
+platform = "mobile"
+status = "not-applicable"
+basis = "documented"
+summary = "Mobile title for Android and iOS. Desktop Linux compatibility does not apply."
+details = []
+ways_to_play = []

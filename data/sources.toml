@@ -1,0 +1,279 @@
+# Register of the sources behind RESEARCH.md and data/games.toml.
+#
+# grade:
+#   "A"  primary source, read directly
+#   "A-" primary source that exists but could not be read directly
+#   "B"  reputable secondary source
+#   "C"  community source or individual project; a lead, not a fact
+#
+# date is the publication or last-update date shown by the source, when it
+# shows one. accessed is when this project last looked at it.
+
+schema_version = 1
+accessed = "2026-11-28"
+
+[[source]]
+id = "S1"
+publisher = "Riot Games"
+title = "/dev: Vanguard x LoL"
+url = "https://www.leagueoflegends.com/en-us/news/dev/dev-vanguard-x-lol/"
+date = "2024-04-11"
+grade = "A"
+
+[[source]]
+id = "S2"
+publisher = "Riot Games"
+title = "/dev/null: Anti-Cheat Kernel Driver"
+url = "https://www.leagueoflegends.com/en-us/news/dev/dev-null-anti-cheat-kernel-driver/"
+date = "2020-02-03"
+grade = "A"
+
+[[source]]
+id = "S3"
+publisher = "Riot Games Support"
+title = "Vanguard Security Requirements"
+url = "https://support.riotgames.com/en-us/riot/performance/vanguard-security-requirements"
+date = "2026-05-31"
+grade = "A"
+
+[[source]]
+id = "S4"
+publisher = "Riot Games Support"
+title = "Vanguard Pre-Check"
+url = "https://support.riotgames.com/en-us/riot/support-tools/vanguard-pre-check"
+date = "2026-06-24"
+grade = "A"
+
+[[source]]
+id = "S5"
+publisher = "Riot Games Support"
+title = "Error VAN 9100 (virtual machines are not allowed)"
+url = "https://support.riotgames.com/en-us/riot/client/error-van-9100"
+grade = "A-"
+
+[[source]]
+id = "S6"
+publisher = "Riot Games"
+title = "Legal Jibber Jabber"
+url = "https://www.riotgames.com/en/legal"
+date = "2018-08-01"
+grade = "A"
+
+[[source]]
+id = "S7"
+publisher = "Valve"
+title = "Steamworks documentation: Steam Hardware and Proton"
+url = "https://partner.steamgames.com/doc/steamdeck/proton"
+grade = "A"
+
+[[source]]
+id = "S8"
+publisher = "GamingOnLinux"
+title = "BattlEye confirms Linux support for Steam Deck will be opt-in like Easy Anti-Cheat"
+url = "https://www.gamingonlinux.com/2021/09/battleye-confirms-linux-support-for-steam-deck-will-be-opt-in-like-easy-anti-cheat/"
+date = "2021-09-24"
+grade = "B"
+
+[[source]]
+id = "S9"
+publisher = "Epic Online Services"
+title = "Introducing Easy Anti-Cheat Linux v2"
+url = "https://onlineservices.epicgames.com/news/introducing-easy-anti-cheat-linux-v2"
+date = "2026-10-14"
+grade = "A-"
+
+[[source]]
+id = "S10"
+publisher = "Tom's Hardware"
+title = "Epic introduces an improved version of anti-cheat for Linux"
+url = "https://www.tomshardware.com/video-games/pc-gaming/epic-introduces-an-improved-version-of-anti-cheat-for-linux-eac-linux-v2-will-finally-allow-linux-gamers-to-play-fortnite"
+date = "2026-10-15"
+grade = "B"
+
+[[source]]
+id = "S11"
+publisher = "CachyOS"
+title = "CachyOS wiki: Easy Anti-Cheat (Linux v2)"
+url = "https://wiki.cachyos.org/configuration/easy_anti_cheat/"
+date = "2026-11-26"
+grade = "A"
+
+[[source]]
+id = "S12"
+publisher = "CachyOS"
+title = "CachyOS wiki: Secure Boot Setup"
+url = "https://wiki.cachyos.org/configuration/secure_boot_setup/"
+date = "2026-11-10"
+grade = "A"
+
+[[source]]
+id = "S13"
+publisher = "CachyOS"
+title = "CachyOS wiki: Boot Managers"
+url = "https://wiki.cachyos.org/installation/boot_managers/"
+date = "2025-12-21"
+grade = "A"
+
+[[source]]
+id = "S14"
+publisher = "CachyOS"
+title = "CachyOS wiki: Kernel"
+url = "https://wiki.cachyos.org/features/kernel/"
+date = "2026-08-31"
+grade = "A"
+
+[[source]]
+id = "S15"
+publisher = "CachyOS"
+title = "CachyOS wiki: Gaming"
+url = "https://wiki.cachyos.org/configuration/gaming/"
+date = "2026-07-26"
+grade = "A"
+
+[[source]]
+id = "S16"
+publisher = "The Linux kernel documentation"
+title = "Kernel module signing facility"
+url = "https://docs.kernel.org/admin-guide/module-signing.html"
+grade = "A"
+
+[[source]]
+id = "S17"
+publisher = "Linux man-pages"
+title = "kernel_lockdown(7)"
+url = "https://man7.org/linux/man-pages/man7/kernel_lockdown.7.html"
+grade = "A"
+
+[[source]]
+id = "S18"
+publisher = "The Linux kernel documentation"
+title = "efivarfs - a (U)EFI variable filesystem"
+url = "https://docs.kernel.org/filesystems/efivarfs.html"
+grade = "A"
+
+[[source]]
+id = "S19"
+publisher = "The Linux kernel documentation"
+title = "ABI: sysfs-class-tpm"
+url = "https://www.kernel.org/doc/Documentation/ABI/stable/sysfs-class-tpm"
+grade = "A"
+
+[[source]]
+id = "S20"
+publisher = "Linux IMA project"
+title = "Integrity Measurement Architecture wiki"
+url = "https://sourceforge.net/p/linux-ima/wiki/Home/"
+grade = "A"
+
+[[source]]
+id = "S21"
+publisher = "Microsoft Learn"
+title = "Virtualization-based Security (VBS)"
+url = "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-vbs"
+date = "2025-09-04"
+grade = "A"
+
+[[source]]
+id = "S22"
+publisher = "Microsoft Learn"
+title = "Enable memory integrity"
+url = "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity"
+date = "2026-11-17"
+grade = "A"
+
+[[source]]
+id = "S23"
+publisher = "Microsoft Learn"
+title = "Driver Signing Policy"
+url = "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/kernel-mode-code-signing-policy--windows-vista-and-later-"
+date = "2025-07-18"
+grade = "A"
+
+[[source]]
+id = "S24"
+publisher = "Microsoft Learn"
+title = "Secure the Windows boot process"
+url = "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/secure-the-windows-10-boot-process"
+date = "2026-11-17"
+grade = "A"
+
+[[source]]
+id = "S25"
+publisher = "systemd"
+title = "systemctl(1) and bootctl(1), systemd 262"
+url = "https://www.freedesktop.org/software/systemd/man/latest/bootctl.html"
+grade = "A"
+
+[[source]]
+id = "S26"
+publisher = "Arch Linux"
+title = "PKGBUILD(5), pacman 7.1.0"
+url = "https://man.archlinux.org/man/PKGBUILD.5.en"
+date = "2026-10-24"
+grade = "A"
+
+[[source]]
+id = "S27"
+publisher = "Arch Wiki"
+title = "Rust package guidelines; AUR submission guidelines; Pacman/Package signing"
+url = "https://wiki.archlinux.org/title/Rust_package_guidelines"
+grade = "A-"
+
+[[source]]
+id = "S28"
+publisher = "Are We Anti-Cheat Yet"
+title = "VALORANT entry"
+url = "https://areweanticheatyet.com/"
+date = "2024-01-26"
+grade = "C"
+
+[[source]]
+id = "S29"
+publisher = "GamingOnLinux"
+title = "Anti-cheat compatibility list: 2XKO"
+url = "https://www.gamingonlinux.com/anticheat/vendor/vanguard/"
+date = "2026-07-15"
+grade = "B"
+
+[[source]]
+id = "S30"
+publisher = "League of Linux"
+title = "The hub for everything Riot Games on Linux"
+url = "https://leagueoflinux.org/"
+grade = "C"
+
+[[source]]
+id = "S31"
+publisher = "Maksim-Nikolaev (GitHub)"
+title = "lor-proton: Legends of Runeterra on Linux"
+url = "https://github.com/Maksim-Nikolaev/lor-proton"
+grade = "C"
+
+[[source]]
+id = "S32"
+publisher = "s-uryansh (GitHub)"
+title = "vanguard-linux-poc"
+url = "https://github.com/s-uryansh/vanguard-linux-poc"
+grade = "C"
+
+[[source]]
+id = "S33"
+publisher = "KitGuru"
+title = "GeForce Now loses access to League of Legends"
+url = "https://www.kitguru.net/gaming/matthew-wilson/geforce-now-is-getting-six-more-games-this-week-but-loses-access-to-league-of-legends/"
+date = "2024-04-25"
+grade = "B"
+
+[[source]]
+id = "S34"
+publisher = "Wikipedia"
+title = "Riot Vanguard"
+url = "https://en.wikipedia.org/wiki/Riot_Vanguard"
+grade = "B"
+
+[[source]]
+id = "S35"
+publisher = "Riot Games Support"
+title = "Vanguard Error Codes (2XKO)"
+url = "https://support-2xko.riotgames.com/hc/articles/31896095878931"
+grade = "A-"
