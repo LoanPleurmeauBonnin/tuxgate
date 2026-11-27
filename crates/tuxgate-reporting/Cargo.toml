@@ -1,0 +1,23 @@
+[package]
+name = "tuxgate-reporting"
+description = "Local, anonymisable technical reports for Tuxgate."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+tuxgate-core.workspace = true
+tuxgate-diagnostics.workspace = true
+tuxgate-compatibility.workspace = true
+tuxgate-bridge.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tuxgate-core = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true

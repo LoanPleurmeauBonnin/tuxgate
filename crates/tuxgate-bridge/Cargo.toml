@@ -1,0 +1,20 @@
+[package]
+name = "tuxgate-bridge"
+description = "Windows detection and confirmed one-time reboot for dual-boot systems."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+tuxgate-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tuxgate-core = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true

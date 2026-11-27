@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+license = "GPL-3.0-or-later"
+authors = ["Tuxgate contributors"]
+description = "Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts and dual-boot help. Does not bypass any anti-cheat."
+keywords = ["linux", "gaming", "diagnostics", "anti-cheat", "dual-boot"]
+categories = ["command-line-utilities"]
+
+[workspace.dependencies]
+tuxgate-core = { path = "crates/tuxgate-core", version = "0.1.0" }
+tuxgate-diagnostics = { path = "crates/tuxgate-diagnostics", version = "0.1.0" }
+tuxgate-compatibility = { path = "crates/tuxgate-compatibility", version = "0.1.0" }
+tuxgate-bridge = { path = "crates/tuxgate-bridge", version = "0.1.0" }
+tuxgate-reporting = { path = "crates/tuxgate-reporting", version = "0.1.0" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+clap = { version = "4.5", features = ["derive"] }
+clap_complete = "4.5"
+clap_mangen = "0.2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

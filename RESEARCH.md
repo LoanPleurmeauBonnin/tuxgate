@@ -20,7 +20,7 @@ What has changed since 2024, and matters for the future:
 
 In 2024 Riot's stated blocker was that Linux did not let it "attest boot state or kernel modules". [S1] A vendor-attested Linux boot chain now exists in production for another anti-cheat. That removes part of the technical argument. It does **not** mean Vanguard will follow: the decision, the server-side verification and the client all belong to Riot.
 
-**What this project can honestly deliver:** system diagnostics, a sourced compatibility database, help with dual boot, local reports, and a maintained record of the facts. That is the scope of Riot Linux Companion.
+**What this project can honestly deliver:** system diagnostics, a sourced compatibility database, help with dual boot, local reports, and a maintained record of the facts. That is the scope of Tuxgate.
 
 ## 2. Method and reliability scale
 
@@ -220,7 +220,9 @@ Open points: whether Legends of Runeterra uses any anti-cheat was not confirmed 
 
 Riot's "Legal Jibber Jabber" policy (last updated August 2018) states that without a written licence a project may not use Riot's logos or trademarks, may not register domain names or social accounts using Riot's names, and that Riot may require any project to stop at any time. It asks community projects to carry a notice that Riot does not endorse or sponsor them. [S6]
 
-The policy is written for fan content that reuses Riot's game assets, and does not address a diagnostic tool that uses none. Referring to Riot's products by name in order to describe compatibility is ordinary descriptive use. Using "Riot" as the leading word of the project's own name is a different matter and is the form most likely to cause confusion with official software. This is not legal advice. The project name is treated as an open decision for the maintainer; see `README.md` for the name in use and the disclaimer.
+The policy is written for fan content that reuses Riot's game assets, and does not address a diagnostic tool that uses none. Referring to Riot's products by name in order to describe compatibility is ordinary descriptive use. Using "Riot" as the leading word of the project's own name is a different matter and is the form most likely to cause confusion with official software. This is not legal advice.
+
+**Decision (28 November 2026):** the project was first drafted as "Riot Linux Companion" and renamed **Tuxgate** before any publication. Riot's names appear only descriptively, to say which games the tool is about.
 
 Whatever the name, the project: uses no Riot logo or artwork, redistributes no Riot file, and states its independence prominently.
 

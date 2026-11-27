@@ -1,0 +1,30 @@
+[package]
+name = "tuxgate-cli"
+description = "Command-line interface of Tuxgate."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "tuxgate"
+path = "src/main.rs"
+
+[dependencies]
+tuxgate-core.workspace = true
+tuxgate-diagnostics.workspace = true
+tuxgate-compatibility.workspace = true
+tuxgate-bridge.workspace = true
+tuxgate-reporting.workspace = true
+clap.workspace = true
+clap_complete.workspace = true
+clap_mangen.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tuxgate-core = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "tuxgate-core"
+description = "Core types for Tuxgate: statuses, findings, probes, system access and configuration."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[features]
+# Test support: fixtures, a scripted command runner and ready-made system scenarios.
+testing = []
+
+[dependencies]
+serde.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
