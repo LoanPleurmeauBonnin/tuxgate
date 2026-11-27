@@ -94,7 +94,7 @@ There is exactly one, and Tuxgate does not perform it itself:
 
 | Operation | When | How | What it changes |
 |---|---|---|---|
-| Set UEFI `BootNext` | `tuxgate windows reboot`, EFI method, after typed confirmation | `pkexec efibootmgr --bootnext XXXX` (or `sudo` when pkexec is absent) | One firmware variable that the firmware clears after the next boot |
+| Set UEFI `BootNext` | `tuxgate windows reboot`, EFI method, after typed confirmation | `/usr/bin/pkexec /usr/bin/efibootmgr --bootnext XXXX` (or `sudo` when pkexec is absent), resolved in system directories only, never through `PATH` | One firmware variable that the firmware clears after the next boot |
 
 The systemd-boot method needs no elevation from Tuxgate: `systemctl` asks logind, which applies the system's polkit policy.
 
