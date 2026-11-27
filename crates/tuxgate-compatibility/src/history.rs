@@ -247,6 +247,24 @@ fn validate_entry(entry: &HistoryEntry) -> Result<(), CompatError> {
             "the note is longer than {MAX_NOTE_LENGTH} characters"
         )));
     }
+    // The file can be edited by hand, and its text is printed to the
+    // terminal: refuse anything that could carry an escape sequence.
+    let texts = [
+        Some(entry.game.as_str()),
+        entry.kernel.as_deref(),
+        entry.runner.as_deref(),
+        entry.note.as_deref(),
+        Some(entry.tuxgate_version.as_str()),
+    ];
+    if texts
+        .into_iter()
+        .flatten()
+        .any(|text| tuxgate_core::text::sanitize(text) != text)
+    {
+        return Err(CompatError::History(
+            "an entry contains control characters".to_string(),
+        ));
+    }
     Ok(())
 }
 
@@ -355,6 +373,12 @@ mod tests {
         let mut long = entry("g", "2026-01-02", TestResult::Works);
         long.note = Some("x".repeat(MAX_NOTE_LENGTH + 1));
         assert!(history.record(long).is_err());
+        let mut escape = entry("g", "2026-01-02", TestResult::Works);
+        escape.runner = Some("Proton\x1b[2J".to_string());
+        assert!(history.record(escape).is_err());
+        let mut newline = entry("g", "2026-01-02", TestResult::Works);
+        newline.note = Some("first\nsecond".to_string());
+        assert!(history.record(newline).is_err());
         assert!(history.entries.is_empty());
     }
 

@@ -12,14 +12,14 @@ cargo test --workspace
 
 | Crate | Tests | What they cover |
 |---|---|---|
-| `tuxgate-core` | 39 | Status model, configuration parsing and validation, XDG paths, rooted file access, command runner, EFI variable decoding, dates |
+| `tuxgate-core` | 44 | Status model, configuration parsing and validation, XDG paths, rooted file access, command runner, EFI variable decoding, neutralisation of control characters, dates |
 | `tuxgate-diagnostics` | 62 | Each probe on four simulated machines and on hand-built edge cases; the readiness view; no false detection on an empty tree |
 | `tuxgate-compatibility` | 20 | Database validity and honesty rules; history round trip; regression and divergence detection |
-| `tuxgate-bridge` | 29 | Boot entry decoding including malformed data; Windows detection; reboot planning and execution with a scripted runner; `PATH` hijack resistance |
+| `tuxgate-bridge` | 30 | Boot entry decoding including malformed and hostile data; Windows detection; reboot planning and execution with a scripted runner; `PATH` hijack resistance |
 | `tuxgate-reporting` | 20 | Anonymisation; leak checks on all formats; rendering; file writing |
 | `tuxgate-cli` | 9 + 24 | Grammar, verdict wording; the real binary driven end to end against simulated machines; packaging consistency |
 
-Total: 203.
+Total: 209.
 
 ### Simulated machines
 

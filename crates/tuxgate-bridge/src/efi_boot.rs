@@ -3,6 +3,7 @@
 
 use serde::Serialize;
 use tuxgate_core::efi::{self, EFIVARS_DIR, EFI_GLOBAL_GUID};
+use tuxgate_core::text::sanitize;
 use tuxgate_core::{FsError, SystemContext};
 
 /// Path of the Windows boot manager on an EFI System Partition.
@@ -50,7 +51,8 @@ pub fn parse_load_option(number: u16, data: &[u8]) -> Option<EfiBootEntry> {
     let rest = data.get(6..)?;
     let description_units = rest.chunks_exact(2).position(|pair| pair == [0, 0])?;
     let description_end = description_units * 2;
-    let description = efi::utf16le_to_string(&rest[..description_end]);
+    // The description is whatever the firmware stores; neutralise it.
+    let description = sanitize(&efi::utf16le_to_string(&rest[..description_end]));
 
     let path_start = description_end + 2;
     let device_path = rest.get(path_start..path_start.checked_add(path_length)?)?;
@@ -80,7 +82,7 @@ fn file_path_of(mut device_path: &[u8]) -> Option<String> {
             return None;
         }
         if node_type == MEDIA_DEVICE_PATH && subtype == MEDIA_FILE_PATH {
-            let path = efi::utf16le_to_string(&device_path[4..length]);
+            let path = sanitize(&efi::utf16le_to_string(&device_path[4..length]));
             return (!path.is_empty()).then_some(path);
         }
         device_path = &device_path[length..];
@@ -177,6 +179,19 @@ mod tests {
         let entry = parse_load_option(0x10, &data).expect("entry");
         assert_eq!(entry.file_path, None);
         assert_eq!(entry.label(), "0010");
+    }
+
+    #[test]
+    fn hostile_descriptions_are_neutralised() {
+        let data = option_data("Windows\x1b[2J Boot Manager", Some("\\EFI\\x\x1b[31m.efi"));
+        let entry = parse_load_option(0, &data).expect("entry");
+        assert!(!entry.description.chars().any(char::is_control));
+        assert!(!entry
+            .file_path
+            .as_deref()
+            .unwrap_or_default()
+            .chars()
+            .any(char::is_control));
     }
 
     #[test]

@@ -28,7 +28,7 @@ Also: `tuxgate games record` and `tuxgate games history` to keep your own test r
 - It does not install or enable Vanguard. There is no such command.
 - It does not hide a virtual machine, fake a TPM or Secure Boot state, or patch any Riot file.
 - It does not send anything anywhere. There is no networking code in the program.
-- It does not run as root, install a service, or change your boot configuration permanently.
+- It needs no root access, installs no service, and never changes your boot configuration permanently.
 
 ## The honest picture
 

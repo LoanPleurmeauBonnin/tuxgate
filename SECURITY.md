@@ -69,7 +69,8 @@ Read a report before posting it.
 |---|---|
 | A malicious or compromised dependency | 42 pinned crates, all from crates.io, checksummed by `Cargo.lock`; `cargo deny` checks advisories, licences, sources and the ban list in CI |
 | A tampered package recipe | The PKGBUILD is short, downloads nothing but pinned crates, and is covered by tests |
-| Hostile data in system files or firmware variables | Parsers are bounds-checked and tested against truncated and malformed input; `unsafe` is forbidden |
+| Hostile data in system files or firmware variables | Parsers are bounds-checked and tested against truncated and malformed input; `unsafe` is forbidden; captured command output is capped at 4 MiB per stream |
+| Terminal escape sequences or forged lines smuggled through a file, a directory name, a firmware boot entry name or a history note | Every string taken from the system passes through a filter that replaces control characters and bidirectional overrides before it is stored, printed or written to a report |
 | A hostile program earlier in `PATH` named like a tool Tuxgate calls | The commands of `windows reboot` (`pkexec`, `sudo`, `efibootmgr`, `systemctl`) are resolved in `/usr/bin`, `/usr/sbin`, `/bin` and `/sbin` only and run by absolute path; `PATH` is ignored for them, and a test covers it. Diagnostic commands do use `PATH`, but run with your own privileges and change nothing, so substituting one gains an attacker nothing they did not already have. |
 | Being talked into a reboot | A typed phrase at a terminal; no bypass flag; no way to trigger it from a pipe |
 | Misleading output taken as proof of anti-cheat compatibility | Every security finding carries a disclaimer; statuses distinguish detection from validation; tests assert no title is ever presented as verified working |

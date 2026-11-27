@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::text::sanitize;
+
 /// Shown with every security-related finding.
 ///
 /// Detecting a TPM, Secure Boot or an IOMMU locally says nothing about
@@ -154,7 +156,7 @@ impl Finding {
     /// Sets the observed value.
     #[must_use]
     pub fn value(mut self, value: impl Into<String>) -> Self {
-        self.value = Some(value.into());
+        self.value = Some(sanitize(&value.into()));
         self
     }
 
@@ -163,7 +165,7 @@ impl Finding {
     pub fn file(mut self, path: impl Into<String>) -> Self {
         self.evidence.push(Evidence {
             kind: EvidenceKind::File,
-            source: path.into(),
+            source: sanitize(&path.into()),
         });
         self
     }
@@ -173,7 +175,7 @@ impl Finding {
     pub fn command(mut self, command: impl Into<String>) -> Self {
         self.evidence.push(Evidence {
             kind: EvidenceKind::Command,
-            source: command.into(),
+            source: sanitize(&command.into()),
         });
         self
     }
@@ -183,7 +185,7 @@ impl Finding {
     pub fn derived(mut self, from: impl Into<String>) -> Self {
         self.evidence.push(Evidence {
             kind: EvidenceKind::Derived,
-            source: from.into(),
+            source: sanitize(&from.into()),
         });
         self
     }
@@ -191,7 +193,7 @@ impl Finding {
     /// Adds an explanatory note.
     #[must_use]
     pub fn note(mut self, note: impl Into<String>) -> Self {
-        self.notes.push(note.into());
+        self.notes.push(sanitize(&note.into()));
         self
     }
 
@@ -238,6 +240,26 @@ mod tests {
         assert_eq!(finding.evidence.len(), 2);
         assert_eq!(finding.evidence[0].kind, EvidenceKind::File);
         assert_eq!(finding.notes, vec![ATTESTATION_DISCLAIMER.to_string()]);
+    }
+
+    #[test]
+    fn builder_neutralises_control_characters() {
+        let finding = Finding::new("a.b", Category::Gaming, "Proton", Status::Detected)
+            .value("evil\x1b[2J")
+            .file("/home/u/\x1b[31mdir")
+            .command("tool\n--flag")
+            .derived("x\ry")
+            .note("line\nforged line");
+        let all = [
+            finding.value.clone().unwrap_or_default(),
+            finding.evidence[0].source.clone(),
+            finding.evidence[1].source.clone(),
+            finding.evidence[2].source.clone(),
+            finding.notes[0].clone(),
+        ];
+        for text in all {
+            assert!(!text.chars().any(char::is_control), "{text:?}");
+        }
     }
 
     #[test]

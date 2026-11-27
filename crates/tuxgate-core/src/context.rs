@@ -13,6 +13,10 @@ use std::time::{Duration, Instant};
 /// Default limit for a diagnostic command.
 pub const DEFAULT_COMMAND_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Most output kept from one stream of a diagnostic command. A program that
+/// writes more than this blocks on its pipe and is stopped by the timeout.
+const MAX_COMMAND_OUTPUT: u64 = 4 * 1024 * 1024;
+
 /// Search path used when `PATH` is not set.
 const DEFAULT_PATH: &str = "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin";
 
@@ -130,9 +134,10 @@ fn spawn_error(error: &std::io::Error) -> CommandError {
 fn drain<R: Read + Send + 'static>(reader: Option<R>) -> std::thread::JoinHandle<String> {
     std::thread::spawn(move || {
         let mut bytes = Vec::new();
-        if let Some(mut reader) = reader {
-            // A read error only truncates diagnostic output.
-            let _ = reader.read_to_end(&mut bytes);
+        if let Some(reader) = reader {
+            // Bounded, so a misbehaving program cannot exhaust memory. A read
+            // error only truncates diagnostic output.
+            let _ = reader.take(MAX_COMMAND_OUTPUT).read_to_end(&mut bytes);
         }
         String::from_utf8_lossy(&bytes).into_owned()
     })

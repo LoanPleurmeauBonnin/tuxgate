@@ -6,6 +6,7 @@
 
 use serde::Serialize;
 use tuxgate_core::efi;
+use tuxgate_core::text::sanitize;
 use tuxgate_core::{CommandError, FsError, Status, SystemContext};
 
 use crate::efi_boot::{self, EfiBootEntry};
@@ -70,7 +71,7 @@ pub fn windows_entry_in_bootctl_json(json: &str) -> Option<String> {
         let id = entry.get("id")?.as_str()?;
         let title = entry.get("title").and_then(|t| t.as_str()).unwrap_or("");
         (id.starts_with("auto-windows") || title.to_lowercase().contains("windows"))
-            .then(|| id.to_string())
+            .then(|| sanitize(id))
     })
 }
 
@@ -91,7 +92,7 @@ pub fn windows_partitions_in_lsblk_json(json: &str) -> Vec<String> {
             None
         };
         if let (Some(hint), false) = (hint, name.is_empty()) {
-            found.push(format!("{name} ({hint})"));
+            found.push(format!("{} ({hint})", sanitize(name)));
         }
         if let Some(children) = node.get("children").and_then(|c| c.as_array()) {
             for child in children {

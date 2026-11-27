@@ -28,7 +28,7 @@ S'y ajoutent `tuxgate games record` et `tuxgate games history` pour conserver vo
 - Il n'installe ni n'active Vanguard. Cette commande n'existe pas.
 - Il ne masque pas une machine virtuelle, ne simule ni TPM ni Secure Boot, et ne modifie aucun fichier de Riot.
 - Il n'envoie rien nulle part. Le programme ne contient aucun code réseau.
-- Il ne s'exécute pas en root, n'installe aucun service et ne change pas durablement votre configuration de démarrage.
+- Il n'a pas besoin des droits root, n'installe aucun service et ne change jamais durablement votre configuration de démarrage.
 
 ## L'état réel
 

@@ -12,6 +12,7 @@ pub mod error;
 pub mod finding;
 pub mod paths;
 pub mod probe;
+pub mod text;
 pub mod time;
 pub mod tools;
 

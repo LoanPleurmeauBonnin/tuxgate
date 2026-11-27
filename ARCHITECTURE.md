@@ -53,6 +53,7 @@ Shared vocabulary and services.
 | `config` | TOML configuration with strict parsing and validation |
 | `paths` | XDG directories |
 | `efi` | Read-only decoding of efivarfs variables |
+| `text` | Neutralising control characters in text that comes from the system |
 | `tools` | The list of optional external programs and the Arch packages that provide them (dependency management) |
 | `time` | UTC date formatting without a date-time dependency |
 | `error` | `CoreError` |

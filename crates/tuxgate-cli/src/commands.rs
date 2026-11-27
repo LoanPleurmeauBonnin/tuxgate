@@ -12,6 +12,7 @@ use tuxgate_bridge::{
 use tuxgate_compatibility::history::{Divergence, History, HistoryEntry, Regression, TestResult};
 use tuxgate_compatibility::{Game, GameStatus, Source};
 use tuxgate_core::finding::find;
+use tuxgate_core::text::sanitize;
 use tuxgate_core::time::UtcDateTime;
 use tuxgate_core::{Finding, Status};
 use tuxgate_diagnostics::readiness::attested_boot;
@@ -346,10 +347,8 @@ pub fn games_record(
             .read_trimmed("/proc/sys/kernel/osrelease")
             .ok()
             .filter(|k| !k.is_empty()),
-        runner: runner
-            .map(|r| r.trim().to_string())
-            .filter(|r| !r.is_empty()),
-        note: note.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()),
+        runner: runner.map(|r| sanitize(r.trim())).filter(|r| !r.is_empty()),
+        note: note.map(|n| sanitize(n.trim())).filter(|n| !n.is_empty()),
         tuxgate_version: tuxgate_core::VERSION.to_string(),
     };
     history.record(entry.clone())?;

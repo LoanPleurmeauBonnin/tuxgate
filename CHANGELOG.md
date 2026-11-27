@@ -26,6 +26,7 @@ Nothing has been released yet. The entries below describe version 0.1.0 as it st
 
 - No network access: the dependency tree contains no networking crate, enforced by `deny.toml`.
 - The commands of `windows reboot` are resolved in system directories and run by absolute path; `PATH` is ignored for them.
+- Text read from the system (file contents, directory names, firmware boot entry names) has control characters neutralised before it is displayed or written to a report.
 - `unsafe` code is forbidden across the workspace.
 
 ### Known limitations
