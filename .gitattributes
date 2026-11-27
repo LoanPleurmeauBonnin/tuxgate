@@ -1,0 +1,3 @@
+# Keep LF everywhere: fixtures mimic Linux system files and PKGBUILDs must not carry CRLF.
+* text=auto eol=lf
+*.png binary
