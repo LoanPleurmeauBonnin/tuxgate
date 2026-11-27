@@ -886,7 +886,7 @@ mod tests {
         let plan = plan_reboot(&ctx, &detect_windows(&ctx)).expect("plan");
         let text = describe_plan(&plan, false);
         assert!(text.contains("systemd-boot one-time entry \"auto-windows\""));
-        assert!(text.contains("1. systemctl reboot --boot-loader-entry=auto-windows"));
+        assert!(text.contains("1. /usr/bin/systemctl reboot --boot-loader-entry=auto-windows"));
         assert!(text.contains("! The computer restarts immediately."));
     }
 }

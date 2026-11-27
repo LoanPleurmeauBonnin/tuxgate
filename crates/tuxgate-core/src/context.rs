@@ -16,6 +16,10 @@ pub const DEFAULT_COMMAND_TIMEOUT: Duration = Duration::from_secs(5);
 /// Search path used when `PATH` is not set.
 const DEFAULT_PATH: &str = "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/bin:/sbin";
 
+/// Directories owned by the system, searched for programs that must not be
+/// substitutable through the user's `PATH`.
+pub const SYSTEM_PROGRAM_DIRS: [&str; 4] = ["/usr/bin", "/usr/sbin", "/bin", "/sbin"];
+
 /// Why a file could not be read.
 ///
 /// The distinction matters: a missing file usually means "not present",
@@ -388,6 +392,17 @@ impl SystemContext {
             .find(|candidate| self.is_file(candidate))
     }
 
+    /// Looks a program up in the fixed system directories only, ignoring
+    /// `PATH`. Use this for anything that runs with elevated rights or
+    /// changes system state, so that a directory writable by the user's
+    /// session cannot substitute the program.
+    pub fn find_system_program(&self, name: &str) -> Option<String> {
+        SYSTEM_PROGRAM_DIRS
+            .iter()
+            .map(|dir| format!("{dir}/{name}"))
+            .find(|candidate| self.is_file(candidate))
+    }
+
     /// The root of the inspected tree.
     pub fn root(&self) -> &Path {
         &self.root
@@ -456,6 +471,24 @@ mod tests {
         );
         assert_eq!(ctx.find_program("efibootmgr"), None);
         assert_eq!(ctx.find_program("not-a-program"), None);
+    }
+
+    #[test]
+    fn system_program_lookup_ignores_path() {
+        let fixture = Fixture::new()
+            .file("/home/u/bin/efibootmgr", "")
+            .file("/usr/sbin/efibootmgr", "")
+            .file("/home/u/bin/onlyhere", "");
+        let ctx = fixture.context_with(MockRunner::new(), &[("PATH", "/home/u/bin")]);
+        assert_eq!(
+            ctx.find_program("efibootmgr").as_deref(),
+            Some("/home/u/bin/efibootmgr")
+        );
+        assert_eq!(
+            ctx.find_system_program("efibootmgr").as_deref(),
+            Some("/usr/sbin/efibootmgr")
+        );
+        assert_eq!(ctx.find_system_program("onlyhere"), None);
     }
 
     #[test]

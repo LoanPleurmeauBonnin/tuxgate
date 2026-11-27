@@ -5,7 +5,7 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.82"
+rust-version = "1.85"
 license = "GPL-3.0-or-later"
 authors = ["Tuxgate contributors"]
 description = "Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts and dual-boot help. Does not bypass any anti-cheat."

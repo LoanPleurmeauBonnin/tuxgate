@@ -514,3 +514,68 @@ fn sources_completions_and_man_page() {
     assert!(page.contains(".TH tuxgate"));
     assert!(page.contains("does NOT install, emulate, bypass"));
 }
+
+// ------------------------------------------------------------ packaging
+//
+// These keep the package recipe, the documentation and the code in step.
+
+fn repo_file(relative: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join(relative);
+    std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+#[test]
+fn pkgbuild_version_matches_the_workspace() {
+    let pkgbuild = repo_file("packaging/arch/PKGBUILD");
+    let expected = format!("pkgver={}", env!("CARGO_PKG_VERSION"));
+    assert!(
+        pkgbuild.lines().any(|line| line == expected),
+        "PKGBUILD must contain the line {expected}"
+    );
+}
+
+#[test]
+fn pkgbuild_declares_every_optional_tool() {
+    let pkgbuild = repo_file("packaging/arch/PKGBUILD");
+    for tool in tuxgate_core::tools::EXTERNAL_TOOLS {
+        assert!(
+            pkgbuild.contains(&format!("'{}: ", tool.package)),
+            "package {} (for {}) is missing from optdepends",
+            tool.package,
+            tool.program
+        );
+    }
+}
+
+#[test]
+fn pkgbuild_installs_nothing_privileged() {
+    let pkgbuild = repo_file("packaging/arch/PKGBUILD");
+    for forbidden in [
+        "install=",
+        "setuid",
+        "chmod 4",
+        "-m4755",
+        "systemd/system",
+        "polkit-1",
+        "/etc/",
+        "curl ",
+        "wget ",
+    ] {
+        assert!(
+            !pkgbuild
+                .lines()
+                .filter(|line| !line.trim_start().starts_with('#'))
+                .any(|line| line.contains(forbidden)),
+            "PKGBUILD must not contain {forbidden:?}"
+        );
+    }
+}
+
+#[test]
+fn example_configuration_matches_the_built_in_defaults() {
+    let example = repo_file("docs/config.example.toml");
+    assert_eq!(example, tuxgate_core::Config::example());
+}

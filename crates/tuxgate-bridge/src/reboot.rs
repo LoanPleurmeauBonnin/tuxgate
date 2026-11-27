@@ -75,13 +75,17 @@ fn common_warnings() -> Vec<String> {
     ]
 }
 
+/// Resolves a program to its absolute path in a system directory.
+///
+/// The user's `PATH` is deliberately ignored here: a command that restarts
+/// the machine or runs with administrator rights must not be looked up in
+/// a location the user's session can write to.
 fn require(
     ctx: &SystemContext,
     program: &'static str,
     package: &'static str,
-) -> Result<(), BridgeError> {
-    ctx.find_program(program)
-        .map(|_| ())
+) -> Result<String, BridgeError> {
+    ctx.find_system_program(program)
         .ok_or(BridgeError::MissingTool { program, package })
 }
 
@@ -110,13 +114,13 @@ pub fn plan_reboot(
     // authorisation policy.
     if let Some(entry_id) = &detection.systemd_boot_entry {
         if running_systemd_boot(ctx) {
-            require(ctx, "systemctl", "systemd")?;
+            let systemctl = require(ctx, "systemctl", "systemd")?;
             return Ok(RebootPlan {
                 method: RebootMethod::SystemdBootEntry {
                     entry_id: entry_id.clone(),
                 },
                 commands: vec![PlannedCommand {
-                    program: "systemctl".to_string(),
+                    program: systemctl,
                     args: vec![
                         "reboot".to_string(),
                         format!("--boot-loader-entry={entry_id}"),
@@ -137,24 +141,21 @@ pub fn plan_reboot(
                 .to_string(),
         ));
     };
-    require(ctx, "efibootmgr", "efibootmgr")?;
-    require(ctx, "systemctl", "systemd")?;
-    let elevator = if ctx.find_program("pkexec").is_some() {
-        "pkexec"
-    } else if ctx.find_program("sudo").is_some() {
-        "sudo"
-    } else {
-        return Err(BridgeError::MissingTool {
+    let efibootmgr = require(ctx, "efibootmgr", "efibootmgr")?;
+    let systemctl = require(ctx, "systemctl", "systemd")?;
+    let (elevator_name, elevator) = ["pkexec", "sudo"]
+        .into_iter()
+        .find_map(|name| ctx.find_system_program(name).map(|path| (name, path)))
+        .ok_or(BridgeError::MissingTool {
             program: "pkexec",
             package: "polkit",
-        });
-    };
+        })?;
 
     let mut warnings = common_warnings();
     warnings.insert(
         1,
         format!(
-            "You will be asked for administrator rights by {elevator}, for one command: \
+            "You will be asked for administrator rights by {elevator_name}, for one command: \
              setting the firmware's next-boot entry."
         ),
     );
@@ -166,12 +167,8 @@ pub fn plan_reboot(
         },
         commands: vec![
             PlannedCommand {
-                program: elevator.to_string(),
-                args: vec![
-                    "efibootmgr".to_string(),
-                    "--bootnext".to_string(),
-                    entry.label(),
-                ],
+                program: elevator,
+                args: vec![efibootmgr, "--bootnext".to_string(), entry.label()],
                 elevated: true,
                 purpose: format!(
                     "select firmware entry Boot{} for the next boot only",
@@ -179,7 +176,7 @@ pub fn plan_reboot(
                 ),
             },
             PlannedCommand {
-                program: "systemctl".to_string(),
+                program: systemctl,
                 args: vec!["reboot".to_string()],
                 elevated: false,
                 purpose: "restart".to_string(),
@@ -295,7 +292,7 @@ mod tests {
         assert_eq!(plan.commands.len(), 1);
         assert_eq!(
             plan.commands[0].display(),
-            "systemctl reboot --boot-loader-entry=auto-windows"
+            "/usr/bin/systemctl reboot --boot-loader-entry=auto-windows"
         );
         assert!(!plan.commands[0].elevated);
         assert!(plan.warnings.iter().any(|w| w.contains("Save your work")));
@@ -315,7 +312,10 @@ mod tests {
         let lines: Vec<_> = plan.commands.iter().map(PlannedCommand::display).collect();
         assert_eq!(
             lines,
-            ["pkexec efibootmgr --bootnext 0002", "systemctl reboot"]
+            [
+                "/usr/bin/pkexec /usr/bin/efibootmgr --bootnext 0002",
+                "/usr/bin/systemctl reboot"
+            ]
         );
         assert!(plan.commands[0].elevated);
         assert!(!plan.commands[1].elevated);
@@ -331,7 +331,7 @@ mod tests {
         let plan = plan_for(&fixture, MockRunner::new()).expect("plan");
         assert_eq!(
             plan.commands[0].display(),
-            "sudo efibootmgr --bootnext 0002"
+            "/usr/bin/sudo /usr/bin/efibootmgr --bootnext 0002"
         );
     }
 
@@ -353,6 +353,41 @@ mod tests {
                 package: "polkit"
             })
         );
+    }
+
+    #[test]
+    fn a_program_planted_in_the_users_path_is_never_used() {
+        // A fake efibootmgr earlier in PATH, and no real one: the plan must
+        // fail rather than hand the fake to pkexec.
+        let hijacked = grub_dual_boot(&["systemctl", "pkexec"]).file("/home/u/bin/efibootmgr", "");
+        let ctx = hijacked.context_with(MockRunner::new(), &[("PATH", "/home/u/bin:/usr/bin")]);
+        assert_eq!(
+            plan_reboot(&ctx, &detect_windows(&ctx)),
+            Err(BridgeError::MissingTool {
+                program: "efibootmgr",
+                package: "efibootmgr"
+            })
+        );
+
+        // With the real one present, the system copy is used by absolute path.
+        let both = grub_dual_boot(&["efibootmgr", "systemctl", "pkexec"])
+            .file("/home/u/bin/efibootmgr", "")
+            .file("/home/u/bin/pkexec", "")
+            .file("/home/u/bin/systemctl", "");
+        let ctx = both.context_with(MockRunner::new(), &[("PATH", "/home/u/bin:/usr/bin")]);
+        let plan = plan_reboot(&ctx, &detect_windows(&ctx)).expect("plan");
+        for command in &plan.commands {
+            assert!(
+                command.program.starts_with("/usr/bin/"),
+                "{}",
+                command.display()
+            );
+            assert!(
+                !command.display().contains("/home/u/bin"),
+                "{}",
+                command.display()
+            );
+        }
     }
 
     #[test]
@@ -412,8 +447,8 @@ mod tests {
     fn executes_commands_in_order() {
         let fixture = grub_dual_boot(&["efibootmgr", "systemctl", "pkexec"]);
         let runner = MockRunner::new()
-            .on_interactive("pkexec efibootmgr --bootnext 0002", 0)
-            .on_interactive("systemctl reboot", 0);
+            .on_interactive("/usr/bin/pkexec /usr/bin/efibootmgr --bootnext 0002", 0)
+            .on_interactive("/usr/bin/systemctl reboot", 0);
         let ctx = fixture.context_with(runner.clone(), &[("PATH", "/usr/bin")]);
         let plan = plan_reboot(&ctx, &detect_windows(&ctx)).expect("plan");
         execute(&ctx, &plan).expect("execute");
@@ -426,8 +461,8 @@ mod tests {
         assert_eq!(
             interactive,
             [
-                "interactive: pkexec efibootmgr --bootnext 0002",
-                "interactive: systemctl reboot"
+                "interactive: /usr/bin/pkexec /usr/bin/efibootmgr --bootnext 0002",
+                "interactive: /usr/bin/systemctl reboot"
             ]
         );
     }
@@ -437,30 +472,30 @@ mod tests {
         let fixture = grub_dual_boot(&["efibootmgr", "systemctl", "pkexec"]);
         // pkexec exits 126 when the user dismisses the authentication dialog.
         let runner = MockRunner::new()
-            .on_interactive("pkexec efibootmgr --bootnext 0002", 126)
-            .on_interactive("systemctl reboot", 0);
+            .on_interactive("/usr/bin/pkexec /usr/bin/efibootmgr --bootnext 0002", 126)
+            .on_interactive("/usr/bin/systemctl reboot", 0);
         let ctx = fixture.context_with(runner.clone(), &[("PATH", "/usr/bin")]);
         let plan = plan_reboot(&ctx, &detect_windows(&ctx)).expect("plan");
 
         assert_eq!(
             execute(&ctx, &plan),
             Err(BridgeError::CommandFailed {
-                command: "pkexec efibootmgr --bootnext 0002".to_string(),
+                command: "/usr/bin/pkexec /usr/bin/efibootmgr --bootnext 0002".to_string(),
                 code: Some(126)
             })
         );
         assert!(!runner
             .calls()
             .iter()
-            .any(|c| c == "interactive: systemctl reboot"));
+            .any(|c| c == "interactive: /usr/bin/systemctl reboot"));
     }
 
     #[test]
     fn a_failed_restart_after_boot_next_explains_how_to_undo() {
         let fixture = grub_dual_boot(&["efibootmgr", "systemctl", "pkexec"]);
         let runner = MockRunner::new()
-            .on_interactive("pkexec efibootmgr --bootnext 0002", 0)
-            .on_interactive("systemctl reboot", 1);
+            .on_interactive("/usr/bin/pkexec /usr/bin/efibootmgr --bootnext 0002", 0)
+            .on_interactive("/usr/bin/systemctl reboot", 1);
         let ctx = fixture.context_with(runner, &[("PATH", "/usr/bin")]);
         let plan = plan_reboot(&ctx, &detect_windows(&ctx)).expect("plan");
 
@@ -475,10 +510,10 @@ mod tests {
     #[test]
     fn a_failed_systemd_boot_restart_is_a_plain_failure() {
         let scenario = scenarios::cachyos_desktop();
-        let runner = scenario
-            .runner
-            .clone()
-            .on_interactive("systemctl reboot --boot-loader-entry=auto-windows", 1);
+        let runner = scenario.runner.clone().on_interactive(
+            "/usr/bin/systemctl reboot --boot-loader-entry=auto-windows",
+            1,
+        );
         let ctx = scenario.fixture.context_with(runner, &scenario.env);
         let plan = plan_reboot(&ctx, &detect_windows(&ctx)).expect("plan");
         assert!(matches!(

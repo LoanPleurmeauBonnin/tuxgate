@@ -1,0 +1,15 @@
+# Tuxgate configuration. Every key is optional; the values below are the defaults.
+
+[output]
+# "auto", "always" or "never"
+color = "auto"
+
+[report]
+# Strip user names, home paths and hardware identifiers from reports.
+anonymize = true
+
+[probes]
+# Probe identifiers to skip, for example ["wine", "vulkan"].
+disabled = []
+# Time limit for each diagnostic command, in seconds (1 to 60).
+command_timeout_secs = 5

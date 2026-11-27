@@ -1,0 +1,60 @@
+# Supply-chain policy, enforced in CI with `cargo deny check`.
+
+[graph]
+targets = ["x86_64-unknown-linux-gnu"]
+all-features = true
+
+[advisories]
+# Fail on any RustSec advisory, including unmaintained crates.
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# Licences compatible with distributing Tuxgate under GPL-3.0-or-later.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "GPL-3.0-or-later",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Path dependencies between workspace crates are allowed to omit a version.
+allow-wildcard-paths = true
+
+# Tuxgate must not be able to talk to the network. These crates are the
+# usual ways a Rust program opens a connection; none may enter the tree.
+deny = [
+    { crate = "reqwest", reason = "Tuxgate makes no network request" },
+    { crate = "hyper", reason = "Tuxgate makes no network request" },
+    { crate = "ureq", reason = "Tuxgate makes no network request" },
+    { crate = "curl", reason = "Tuxgate makes no network request" },
+    { crate = "curl-sys", reason = "Tuxgate makes no network request" },
+    { crate = "isahc", reason = "Tuxgate makes no network request" },
+    { crate = "attohttpc", reason = "Tuxgate makes no network request" },
+    { crate = "surf", reason = "Tuxgate makes no network request" },
+    { crate = "h2", reason = "Tuxgate makes no network request" },
+    { crate = "tokio", reason = "no async runtime or socket layer is needed" },
+    { crate = "async-std", reason = "no async runtime or socket layer is needed" },
+    { crate = "mio", reason = "no socket layer is needed" },
+    { crate = "socket2", reason = "no socket layer is needed" },
+    { crate = "rustls", reason = "Tuxgate makes no network request" },
+    { crate = "native-tls", reason = "Tuxgate makes no network request" },
+    { crate = "openssl", reason = "Tuxgate makes no network request" },
+    { crate = "openssl-sys", reason = "Tuxgate makes no network request" },
+    { crate = "tungstenite", reason = "Tuxgate makes no network request" },
+    { crate = "trust-dns-resolver", reason = "Tuxgate makes no network request" },
+    { crate = "hickory-resolver", reason = "Tuxgate makes no network request" },
+]
+
+[sources]
+# Crates may only come from crates.io.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
