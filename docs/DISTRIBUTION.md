@@ -28,14 +28,14 @@ Two packages would be published:
 
 ### Prerequisites
 
-1. The source repository is made public (it is private at the time of writing).
+1. The source repository is public. Done: it has been public since 28 November 2026.
 2. A release is tagged (`v0.1.0`), so that a tarball with a stable checksum exists.
 3. The maintainer has an AUR account with an SSH key registered.
 4. The names `tuxgate` and `tuxgate-git` are free on the AUR and in the official repositories. **This has not been checked yet.**
 
 ### Release recipe (template)
 
-It is the in-tree recipe with two lines changed: `source` points at a tagged tarball and `sha256sums` pins it. The tag and the checksum do not exist yet, and the repository is private for now.
+It is the in-tree recipe with two lines changed: `source` points at a tagged tarball and `sha256sums` pins it. The tag and the checksum do not exist yet.
 
 ```sh
 pkgname=tuxgate
