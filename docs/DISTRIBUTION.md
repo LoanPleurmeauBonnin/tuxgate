@@ -31,7 +31,7 @@ Two packages would be published:
 1. The source repository is public. Done: it has been public since 28 November 2026.
 2. A release is tagged (`v0.1.0`), so that a tarball with a stable checksum exists.
 3. The maintainer has an AUR account with an SSH key registered.
-4. The names `tuxgate` and `tuxgate-git` are free on the AUR and in the official repositories. **This has not been checked yet.**
+4. The names `tuxgate` and `tuxgate-git` are free on the AUR and in the official repositories. Checked on 28 November 2026: both were free.
 
 ### Release recipe (template)
 

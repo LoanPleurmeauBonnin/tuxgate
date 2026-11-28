@@ -4,7 +4,9 @@ All notable changes to Tuxgate are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
-Nothing has been released yet. The entries below describe version 0.1.0 as it stands in the repository.
+## [0.1.0] - 2026-11-28
+
+First release.
 
 ### Added
 
