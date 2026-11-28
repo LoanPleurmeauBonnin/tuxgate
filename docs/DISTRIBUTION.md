@@ -7,11 +7,11 @@ This document describes how Tuxgate can be delivered to users. It separates what
 One way to install: build the package from a checkout of the source tree.
 
 ```sh
-cd packaging/arch
-makepkg -si
+./packaging/arch/make-source.sh
+cd packaging/arch && makepkg -si
 ```
 
-`packaging/arch/PKGBUILD` builds from the tree it lives in. Details are in `INSTALLATION.md`.
+`make-source.sh` archives the current commit; `packaging/arch/PKGBUILD` builds from that archive. Details are in `INSTALLATION.md`.
 
 There is **no** `pacman -S tuxgate` and **no** AUR package at the time of writing.
 
@@ -28,14 +28,14 @@ Two packages would be published:
 
 ### Prerequisites
 
-1. The source repository is public.
+1. The source repository is made public (it is private at the time of writing).
 2. A release is tagged (`v0.1.0`), so that a tarball with a stable checksum exists.
 3. The maintainer has an AUR account with an SSH key registered.
 4. The names `tuxgate` and `tuxgate-git` are free on the AUR and in the official repositories. **This has not been checked yet.**
 
 ### Release recipe (template)
 
-The values in angle brackets do not exist yet.
+It is the in-tree recipe with two lines changed: `source` points at a tagged tarball and `sha256sums` pins it. The tag and the checksum do not exist yet, and the repository is private for now.
 
 ```sh
 pkgname=tuxgate
@@ -43,9 +43,9 @@ pkgver=0.1.0
 pkgrel=1
 pkgdesc="Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts, dual-boot help"
 arch=('x86_64')
-url="https://github.com/<owner>/tuxgate"
+url="https://github.com/LoanPleurmeauBonnin/tuxgate"
 license=('GPL-3.0-or-later')
-depends=('gcc-libs' 'glibc')
+depends=('glibc' 'libgcc')
 makedepends=('cargo')
 # optdepends: as in packaging/arch/PKGBUILD
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
@@ -56,8 +56,7 @@ prepare() {
   export RUSTUP_TOOLCHAIN=stable
   cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
 }
-# build(), check() and package() as in packaging/arch/PKGBUILD,
-# with "$_repo" replaced by "$srcdir/$pkgname-$pkgver".
+# prepare(), build(), check() and package() exactly as in packaging/arch/PKGBUILD.
 ```
 
 The `-git` variant uses `source=("git+$url.git")`, `sha256sums=('SKIP')`, a `pkgver()` function derived from `git describe`, and declares `provides=('tuxgate')` and `conflicts=('tuxgate')`.

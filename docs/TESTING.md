@@ -43,7 +43,7 @@ These are file trees and scripted command answers written from the documented fo
 | `test` | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, and a run of the binary on the CI machine |
 | `msrv` | `cargo check` with Rust 1.85 |
 | `supply-chain` | `cargo deny check`: advisories, licences, sources and the ban on networking crates |
-| `package` | In an Arch Linux container: `makepkg`, `namcap`, install, run every command, upgrade to a higher `pkgrel`, remove, and check that no installed file is left behind |
+| `package` | In an Arch Linux container and in a CachyOS container: `makepkg` (including the test suite), `namcap`, install, run every command as an ordinary user, upgrade to a higher `pkgrel`, remove, and check that no installed file is left behind |
 
 A CI container has no real firmware, TPM or boot manager. The `package` job validates the package, not the diagnostics.
 
@@ -53,7 +53,7 @@ A CI container has no real firmware, TPM or boot manager. The `package` job vali
 |---|---|---|
 | Unit and end-to-end tests | Run, passing | Windows 10 development machine; Linux in CI |
 | Cross-check for `x86_64-unknown-linux-gnu` | Run, passing | Windows 10 development machine |
-| Package build, install, upgrade, removal | See the CI badge or the latest workflow run | Arch Linux container in CI |
+| Package build, install, upgrade, removal | Run by CI on every push; see the latest workflow run for the current result | Arch Linux and CachyOS containers |
 | Diagnostics on real CachyOS hardware | **Not run** | — |
 | `windows detect` on a real dual-boot machine | **Not run** | — |
 | `windows reboot` on a real machine | **Not run** | — |
@@ -118,7 +118,7 @@ tuxgate windows reboot
 
 ### 5. Package
 
-- [ ] `makepkg -si` in `packaging/arch` builds and installs.
+- [ ] `./packaging/arch/make-source.sh` then `makepkg -si` in `packaging/arch` builds and installs.
 - [ ] `sudo pacman -R tuxgate` leaves no file from `pacman -Ql tuxgate`.
 
 ### Results

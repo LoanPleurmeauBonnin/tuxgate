@@ -25,16 +25,18 @@ Everything else is optional. Tuxgate reports "unverifiable" instead of failing w
 ## Build and install
 
 ```sh
-git clone <repository URL> tuxgate
-cd tuxgate/packaging/arch
-makepkg -si
+git clone https://github.com/LoanPleurmeauBonnin/tuxgate.git
+cd tuxgate
+./packaging/arch/make-source.sh
+cd packaging/arch && makepkg -si
 ```
 
 What happens:
 
-1. `cargo fetch --locked` downloads the Rust crates pinned in `Cargo.lock`, each verified by checksum. Nothing else is downloaded.
-2. The program is compiled in release mode and the test suite runs (`check()`).
-3. pacman installs the package. No install script runs.
+1. `make-source.sh` archives the current commit next to the PKGBUILD. Uncommitted changes are not included.
+2. `cargo fetch --locked` downloads the Rust crates pinned in `Cargo.lock`, each verified by checksum. Nothing else is downloaded.
+3. The program is compiled in release mode and the test suite runs (`check()`).
+4. pacman installs the package. No install script runs.
 
 To build without installing, use `makepkg` and install later with `sudo pacman -U tuxgate-*.pkg.tar.zst`.
 
@@ -53,8 +55,8 @@ None of these needs `sudo`. If you find yourself wanting to run Tuxgate as root,
 ```sh
 cd tuxgate
 git pull
-cd packaging/arch
-makepkg -si
+./packaging/arch/make-source.sh
+cd packaging/arch && makepkg -si
 ```
 
 pacman upgrades the installed package in place.

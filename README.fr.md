@@ -71,9 +71,10 @@ En octobre 2026, Epic a annoncé Easy Anti-Cheat Linux v2, qui n'accepte un syst
 Tuxgate est développé pour CachyOS et Arch Linux.
 
 ```sh
-git clone <URL du dépôt> tuxgate
-cd tuxgate/packaging/arch
-makepkg -si
+git clone https://github.com/LoanPleurmeauBonnin/tuxgate.git
+cd tuxgate
+./packaging/arch/make-source.sh
+cd packaging/arch && makepkg -si
 ```
 
 Il n'existe pour l'instant ni paquet AUR ni dépôt pacman. Voir [INSTALLATION.md](INSTALLATION.md) pour le détail, les mises à jour et la désinstallation, et [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md) pour ce qui est prévu.
@@ -88,7 +89,7 @@ Détails : [SECURITY.md](SECURITY.md).
 
 ## Limites connues
 
-- **Pas encore validé sur du matériel réel par les mainteneurs.** La suite de tests s'exécute sur des machines simulées ; le paquet est vérifié en conteneur. Voir [docs/TESTING.md](docs/TESTING.md).
+- **Pas encore validé sur du matériel réel par les mainteneurs.** La suite de tests s'exécute sur des machines simulées ; le paquet est construit, installé, mis à jour et désinstallé par la CI dans des conteneurs Arch Linux et CachyOS. Voir [docs/TESTING.md](docs/TESTING.md).
 - Aucun jeu n'a été testé. Un état peut changer à chaque mise à jour du client.
 - La détection de Windows nécessite l'UEFI. En BIOS hérité, le résultat est « unverifiable ».
 - `windows reboot` gère systemd-boot et `BootNext` UEFI. Si Windows n'a pas d'entrée dans le firmware et que vous n'utilisez pas systemd-boot, choisissez-le dans votre menu de démarrage.

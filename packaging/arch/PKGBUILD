@@ -1,21 +1,27 @@
 # Maintainer: Tuxgate contributors
 #
-# Builds Tuxgate from the source tree this file lives in:
+# Builds Tuxgate from a snapshot of the source tree this file lives in.
+# From the repository root:
 #
+#     ./packaging/arch/make-source.sh
 #     cd packaging/arch && makepkg -si
 #
-# It downloads nothing except the Rust crates pinned, with their checksums,
-# in Cargo.lock. It installs no service, no setuid binary, no polkit rule
-# and no install script. See docs/DISTRIBUTION.md for the release and AUR
-# variants.
+# make-source.sh archives the current commit next to this file. Apart from
+# that archive, the build downloads only the Rust crates pinned, with their
+# checksums, in Cargo.lock. The package installs no service, no setuid
+# binary, no polkit rule and no install script.
+#
+# A release recipe differs only in `source` (a tagged tarball) and in
+# `sha256sums` (a real checksum). See docs/DISTRIBUTION.md.
 
 pkgname=tuxgate
 pkgver=0.1.0
 pkgrel=1
 pkgdesc="Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts, dual-boot help"
 arch=('x86_64')
+url="https://github.com/LoanPleurmeauBonnin/tuxgate"
 license=('GPL-3.0-or-later')
-depends=('gcc-libs' 'glibc')
+depends=('glibc' 'libgcc')
 makedepends=('cargo')
 optdepends=(
   'systemd: list boot entries and restart into Windows (bootctl, systemctl)'
@@ -25,52 +31,52 @@ optdepends=(
   'vulkan-tools: confirm that a Vulkan driver loads (vulkaninfo)'
   'wine: report the installed Wine version'
 )
-source=()
-
-# The repository root, two levels above this file.
-_repo="$(realpath "${startdir:-.}/../..")"
+# The release profile carries no debug information, so a -debug package
+# would be empty.
+options=('!debug')
+# A local snapshot made by make-source.sh: there is no fixed checksum to pin.
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
 
 prepare() {
-  cd "$_repo"
+  cd "$pkgname-$pkgver"
   export RUSTUP_TOOLCHAIN=stable
   cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
 }
 
 build() {
-  cd "$_repo"
+  cd "$pkgname-$pkgver"
   export RUSTUP_TOOLCHAIN=stable
-  # Keep build output inside makepkg's source directory, not the repository.
-  export CARGO_TARGET_DIR="$srcdir/target"
+  export CARGO_TARGET_DIR=target
   cargo build --frozen --release --package tuxgate-cli
 
-  local bin="$srcdir/target/release/tuxgate"
-  mkdir -p "$srcdir/generated"
-  "$bin" completions bash > "$srcdir/generated/tuxgate.bash"
-  "$bin" completions zsh > "$srcdir/generated/_tuxgate"
-  "$bin" completions fish > "$srcdir/generated/tuxgate.fish"
-  "$bin" man > "$srcdir/generated/tuxgate.1"
+  mkdir -p generated
+  target/release/tuxgate completions bash > generated/tuxgate.bash
+  target/release/tuxgate completions zsh > generated/_tuxgate
+  target/release/tuxgate completions fish > generated/tuxgate.fish
+  target/release/tuxgate man > generated/tuxgate.1
 }
 
 check() {
-  cd "$_repo"
+  cd "$pkgname-$pkgver"
   export RUSTUP_TOOLCHAIN=stable
-  export CARGO_TARGET_DIR="$srcdir/target"
+  export CARGO_TARGET_DIR=target
   cargo test --frozen --workspace
 }
 
 package() {
-  install -Dm755 "$srcdir/target/release/tuxgate" "$pkgdir/usr/bin/tuxgate"
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/tuxgate "$pkgdir/usr/bin/tuxgate"
 
-  install -Dm644 "$srcdir/generated/tuxgate.bash" \
+  install -Dm644 generated/tuxgate.bash \
     "$pkgdir/usr/share/bash-completion/completions/tuxgate"
-  install -Dm644 "$srcdir/generated/_tuxgate" \
+  install -Dm644 generated/_tuxgate \
     "$pkgdir/usr/share/zsh/site-functions/_tuxgate"
-  install -Dm644 "$srcdir/generated/tuxgate.fish" \
+  install -Dm644 generated/tuxgate.fish \
     "$pkgdir/usr/share/fish/vendor_completions.d/tuxgate.fish"
-  install -Dm644 "$srcdir/generated/tuxgate.1" \
+  install -Dm644 generated/tuxgate.1 \
     "$pkgdir/usr/share/man/man1/tuxgate.1"
 
-  cd "$_repo"
   install -Dm644 -t "$pkgdir/usr/share/doc/tuxgate" \
     README.md RESEARCH.md SECURITY.md INSTALLATION.md CHANGELOG.md \
     docs/config.example.toml

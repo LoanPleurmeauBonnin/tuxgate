@@ -93,18 +93,18 @@ jobs:
           useradd --create-home builder
           chown -R builder: .
       - name: Build the package
-        run: runuser -u builder -- env HOME=/home/builder bash -c 'cd packaging/arch && makepkg --noconfirm'
+        run: runuser -u builder -- env HOME=/home/builder bash -c './packaging/arch/make-source.sh && cd packaging/arch && makepkg --noconfirm'
       - name: Lint the recipe and the package
         run: |
           cd packaging/arch
           namcap PKGBUILD | tee /tmp/namcap.txt
-          namcap tuxgate-*.pkg.tar.zst | tee -a /tmp/namcap.txt
+          namcap tuxgate-[0-9]*.pkg.tar.zst | tee -a /tmp/namcap.txt
           if grep -q ' E: ' /tmp/namcap.txt; then
             echo "namcap reported errors"; exit 1
           fi
       - name: Install
         run: |
-          pacman -U --noconfirm packaging/arch/tuxgate-*-1-x86_64.pkg.tar.zst
+          pacman -U --noconfirm packaging/arch/tuxgate-[0-9]*-1-x86_64.pkg.tar.zst
           pacman -Qi tuxgate
           pacman -Qlq tuxgate
       - name: Installed files are unprivileged
@@ -139,7 +139,7 @@ jobs:
         run: |
           sed -i 's/^pkgrel=1$/pkgrel=2/' packaging/arch/PKGBUILD
           runuser -u builder -- env HOME=/home/builder bash -c 'cd packaging/arch && makepkg --noconfirm --nocheck'
-          pacman -U --noconfirm packaging/arch/tuxgate-*-2-x86_64.pkg.tar.zst
+          pacman -U --noconfirm packaging/arch/tuxgate-[0-9]*-2-x86_64.pkg.tar.zst
           test "$(pacman -Q tuxgate)" = "tuxgate 0.1.0-2"
           tuxgate --version
       - name: Remove and check that nothing is left behind
