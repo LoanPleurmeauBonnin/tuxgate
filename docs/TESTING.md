@@ -43,7 +43,7 @@ These are file trees and scripted command answers written from the documented fo
 | `test` | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, and a run of the binary on the CI machine |
 | `msrv` | `cargo check` with Rust 1.85 |
 | `supply-chain` | `cargo deny check`: advisories, licences, sources and the ban on networking crates |
-| `package` | In an Arch Linux container and in a CachyOS container: `makepkg` (including the test suite), `namcap`, install, run every command as an ordinary user, upgrade to a higher `pkgrel`, remove, and check that no installed file is left behind |
+| `package` | In an Arch Linux container and in a CachyOS container: `makepkg` (including the test suite), `namcap`, install, run every command as an ordinary user, cross-check the diagnostics against the system with `scripts/hardware-check.sh`, upgrade to a higher `pkgrel`, remove, and check that no installed file is left behind |
 | `aur` | In an Arch Linux container: checks that each `.SRCINFO` matches its `PKGBUILD`, lints the two AUR recipes, builds `tuxgate` from the published release archive (checksum verified) and `tuxgate-git` from the main branch, and installs, runs and removes both |
 
 A CI container has no real firmware, TPM or boot manager. The `package` job validates the package, not the diagnostics.
@@ -66,6 +66,18 @@ Until the "not run" rows are filled in by someone with the hardware, treat the c
 ## Manual checklist for real hardware
 
 For anyone with a CachyOS or Arch machine. Record the outcome in the table at the end and open a pull request.
+
+### Quick way: the check script
+
+After installing the package, from a checkout of the repository:
+
+```sh
+./scripts/hardware-check.sh
+```
+
+It compares what Tuxgate reports with what the system itself says (kernel, distribution, Secure Boot variable, TPM, IOMMU groups, lockdown, graphics adapters from `lspci`, Windows entry from `efibootmgr`), checks that nothing was created in your home directory, and writes `tuxgate-hardware-check.txt` with one `PASS`, `FAIL`, `SKIP` or `MANUAL` line per check, the reboot plan and an anonymised report. It uses no `sudo` and changes nothing. Install `pciutils` and `efibootmgr` first for the graphics and Windows checks.
+
+The script covers sections 1 to 3 below. Section 4, the real restart, is yours to do by hand.
 
 ### 1. Diagnostics
 

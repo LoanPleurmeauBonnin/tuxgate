@@ -135,6 +135,10 @@ jobs:
             test -f /home/builder/.local/share/tuxgate/history.toml
             man -w tuxgate || true
           '
+      - name: Cross-check the diagnostics against the system
+        run: |
+          pacman -S --noconfirm --needed pciutils efibootmgr
+          runuser -u builder -- env HOME=/home/builder bash scripts/hardware-check.sh /tmp/hardware-check.txt
       - name: Upgrade to a newer package release
         run: |
           sed -i 's/^pkgrel=1$/pkgrel=2/' packaging/arch/PKGBUILD
