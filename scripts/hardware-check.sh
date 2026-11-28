@@ -162,7 +162,12 @@ else
   note FAIL "A Tuxgate directory appeared in your home directory during a read-only run"
 fi
 
-note MANUAL "Boot manager: tuxgate says '$(field boot.manager value)'. Is that the one you use?"
+boot_manager="$(field boot.manager value)"
+if [ -n "$boot_manager" ]; then
+  note MANUAL "Boot manager: tuxgate says '$boot_manager'. Is that the one you use?"
+else
+  note MANUAL "Boot manager: tuxgate could not identify it (status '$(field boot.manager status)'). Which one do you use?"
+fi
 note MANUAL "Read the reboot plan below. Are these the commands you would run by hand?"
 
 {

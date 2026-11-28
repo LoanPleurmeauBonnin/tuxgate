@@ -13,13 +13,15 @@ cd packaging/arch && makepkg -si
 
 `make-source.sh` archives the current commit; `packaging/arch/PKGBUILD` builds from that archive. Details are in `INSTALLATION.md`.
 
-There is **no** `pacman -S tuxgate` and **no** AUR package at the time of writing.
+A release, `v0.1.0`, is tagged, with its source archive attached to the GitHub release.
 
-## Option 1: the AUR (planned)
+There is **no** `pacman -S tuxgate` and **no** AUR package at the time of writing. The AUR recipes are written and built by CI, but not published: see below.
+
+## Option 1: the AUR (recipes ready, not published)
 
 The Arch User Repository hosts build recipes, not binaries. Users build locally with `makepkg` or an AUR helper.
 
-Two packages would be published:
+Two recipes are kept in `packaging/aur/` and built by CI on every push. They are not on the AUR yet:
 
 | Package | Builds | For |
 |---|---|---|
@@ -30,7 +32,7 @@ Two packages would be published:
 
 1. The source repository is public. Done: it has been public since 28 November 2026.
 2. A release is tagged, so that an archive with a stable checksum exists. Done: `v0.1.0`, with `tuxgate-0.1.0.tar.gz` attached to the GitHub release.
-3. The maintainer has an AUR account with an SSH key registered.
+3. The maintainer has an AUR account with an SSH key registered. **Not done.** This is the only step left; then `packaging/aur/publish.sh` publishes both packages.
 4. The names `tuxgate` and `tuxgate-git` are free on the AUR and in the official repositories. Checked on 28 November 2026: both were free.
 
 ### Release recipe (template)

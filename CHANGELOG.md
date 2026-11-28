@@ -4,6 +4,11 @@ All notable changes to Tuxgate are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- AUR recipes for `tuxgate` and `tuxgate-git` in `packaging/aur/`, built by CI. Not published on the AUR yet.
+- `scripts/hardware-check.sh`, which cross-checks Tuxgate's diagnostics against the system on a real machine.
+
 ## [0.1.0] - 2026-11-28
 
 First release.
