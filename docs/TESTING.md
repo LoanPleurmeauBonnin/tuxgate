@@ -17,9 +17,9 @@ cargo test --workspace
 | `tuxgate-compatibility` | 20 | Database validity and honesty rules; history round trip; regression and divergence detection |
 | `tuxgate-bridge` | 30 | Boot entry decoding including malformed and hostile data; Windows detection; reboot planning and execution with a scripted runner; `PATH` hijack resistance |
 | `tuxgate-reporting` | 20 | Anonymisation; leak checks on all formats; rendering; file writing |
-| `tuxgate-cli` | 9 + 24 | Grammar, verdict wording; the real binary driven end to end against simulated machines; packaging consistency |
+| `tuxgate-cli` | 9 + 27 | Grammar, verdict wording; the real binary driven end to end against simulated machines; packaging consistency |
 
-Total: 209.
+Total: 212.
 
 ### Simulated machines
 
@@ -44,6 +44,7 @@ These are file trees and scripted command answers written from the documented fo
 | `msrv` | `cargo check` with Rust 1.85 |
 | `supply-chain` | `cargo deny check`: advisories, licences, sources and the ban on networking crates |
 | `package` | In an Arch Linux container and in a CachyOS container: `makepkg` (including the test suite), `namcap`, install, run every command as an ordinary user, upgrade to a higher `pkgrel`, remove, and check that no installed file is left behind |
+| `aur` | In an Arch Linux container: checks that each `.SRCINFO` matches its `PKGBUILD`, lints the two AUR recipes, builds `tuxgate` from the published release archive (checksum verified) and `tuxgate-git` from the main branch, and installs, runs and removes both |
 
 A CI container has no real firmware, TPM or boot manager. The `package` job validates the package, not the diagnostics.
 

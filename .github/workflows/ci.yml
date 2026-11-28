@@ -153,3 +153,50 @@ jobs:
           if [ -e /usr/share/doc/tuxgate ]; then echo "left behind: /usr/share/doc/tuxgate"; status=1; fi
           if command -v tuxgate; then echo "tuxgate is still on PATH"; status=1; fi
           exit $status
+
+  aur:
+    name: AUR recipes
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm --needed base-devel git rust namcap
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Create an unprivileged build user
+        run: |
+          useradd --create-home builder
+          cp -r packaging/aur /home/builder/aur
+          chown -R builder: /home/builder/aur
+      - name: Metadata matches the recipes
+        run: |
+          for pkg in tuxgate tuxgate-git; do
+            runuser -u builder -- env HOME=/home/builder bash -c "cd /home/builder/aur/$pkg && makepkg --printsrcinfo > /tmp/$pkg.SRCINFO"
+            diff -u "/home/builder/aur/$pkg/.SRCINFO" "/tmp/$pkg.SRCINFO"
+          done
+      - name: Lint the recipes
+        run: |
+          for pkg in tuxgate tuxgate-git; do
+            (cd "/home/builder/aur/$pkg" && namcap PKGBUILD) | tee -a /tmp/namcap.txt
+          done
+          if grep -q ' E: ' /tmp/namcap.txt; then
+            echo "namcap reported errors"; exit 1
+          fi
+      - name: Build the release package from the published archive
+        run: runuser -u builder -- env HOME=/home/builder bash -c 'cd /home/builder/aur/tuxgate && makepkg --noconfirm'
+      - name: Install, run and remove the release package
+        run: |
+          namcap /home/builder/aur/tuxgate/tuxgate-[0-9]*.pkg.tar.zst
+          pacman -U --noconfirm /home/builder/aur/tuxgate/tuxgate-[0-9]*.pkg.tar.zst
+          tuxgate --version
+          runuser -u builder -- env HOME=/home/builder tuxgate status
+          pacman -R --noconfirm tuxgate
+      - name: Build the development package from the main branch
+        run: runuser -u builder -- env HOME=/home/builder bash -c 'cd /home/builder/aur/tuxgate-git && makepkg --noconfirm --nocheck'
+      - name: Install, run and remove the development package
+        run: |
+          pacman -U --noconfirm /home/builder/aur/tuxgate-git/tuxgate-git-*.pkg.tar.zst
+          pacman -Q tuxgate-git
+          tuxgate --version
+          runuser -u builder -- env HOME=/home/builder tuxgate status
+          pacman -R --noconfirm tuxgate-git

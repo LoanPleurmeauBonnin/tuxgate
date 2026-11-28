@@ -1,0 +1,75 @@
+# Maintainer: Loan Pleurmeau Bonnin (https://github.com/LoanPleurmeauBonnin)
+
+pkgname=tuxgate-git
+pkgver=0.1.0.r0.g406263f
+pkgrel=1
+pkgdesc="Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts, dual-boot help (development version)"
+arch=('x86_64')
+url="https://github.com/LoanPleurmeauBonnin/tuxgate"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'libgcc')
+makedepends=('cargo' 'git')
+optdepends=(
+  'systemd: list boot entries and restart into Windows (bootctl, systemctl)'
+  'efibootmgr: select Windows for the next boot on systems without systemd-boot'
+  'polkit: ask for administrator rights for the single efibootmgr call (pkexec)'
+  'util-linux: look for Windows partitions (lsblk)'
+  'vulkan-tools: confirm that a Vulkan driver loads (vulkaninfo)'
+  'wine: report the installed Wine version'
+)
+provides=('tuxgate')
+conflicts=('tuxgate')
+# The release profile carries no debug information, so a -debug package
+# would be empty.
+options=('!debug')
+source=("tuxgate::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd tuxgate
+  git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+prepare() {
+  cd tuxgate
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd tuxgate
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --package tuxgate-cli
+
+  mkdir -p generated
+  target/release/tuxgate completions bash > generated/tuxgate.bash
+  target/release/tuxgate completions zsh > generated/_tuxgate
+  target/release/tuxgate completions fish > generated/tuxgate.fish
+  target/release/tuxgate man > generated/tuxgate.1
+}
+
+check() {
+  cd tuxgate
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd tuxgate
+  install -Dm755 target/release/tuxgate "$pkgdir/usr/bin/tuxgate"
+
+  install -Dm644 generated/tuxgate.bash \
+    "$pkgdir/usr/share/bash-completion/completions/tuxgate"
+  install -Dm644 generated/_tuxgate \
+    "$pkgdir/usr/share/zsh/site-functions/_tuxgate"
+  install -Dm644 generated/tuxgate.fish \
+    "$pkgdir/usr/share/fish/vendor_completions.d/tuxgate.fish"
+  install -Dm644 generated/tuxgate.1 \
+    "$pkgdir/usr/share/man/man1/tuxgate.1"
+
+  install -Dm644 -t "$pkgdir/usr/share/doc/tuxgate" \
+    README.md RESEARCH.md SECURITY.md INSTALLATION.md CHANGELOG.md \
+    docs/config.example.toml
+}

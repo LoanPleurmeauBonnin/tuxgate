@@ -1,0 +1,24 @@
+pkgbase = tuxgate-git
+	pkgdesc = Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts, dual-boot help (development version)
+	pkgver = 0.1.0.r0.g406263f
+	pkgrel = 1
+	url = https://github.com/LoanPleurmeauBonnin/tuxgate
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = git
+	depends = glibc
+	depends = libgcc
+	optdepends = systemd: list boot entries and restart into Windows (bootctl, systemctl)
+	optdepends = efibootmgr: select Windows for the next boot on systems without systemd-boot
+	optdepends = polkit: ask for administrator rights for the single efibootmgr call (pkexec)
+	optdepends = util-linux: look for Windows partitions (lsblk)
+	optdepends = vulkan-tools: confirm that a Vulkan driver loads (vulkaninfo)
+	optdepends = wine: report the installed Wine version
+	provides = tuxgate
+	conflicts = tuxgate
+	options = !debug
+	source = tuxgate::git+https://github.com/LoanPleurmeauBonnin/tuxgate.git
+	sha256sums = SKIP
+
+pkgname = tuxgate-git

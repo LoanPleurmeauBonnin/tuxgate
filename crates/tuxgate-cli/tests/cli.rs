@@ -579,3 +579,108 @@ fn example_configuration_matches_the_built_in_defaults() {
     let example = repo_file("docs/config.example.toml");
     assert_eq!(example, tuxgate_core::Config::example());
 }
+
+/// The part of a recipe that does the work: everything from `prepare()`.
+fn recipe_functions(pkgbuild: &str) -> &str {
+    let start = pkgbuild
+        .find("prepare() {")
+        .expect("the recipe has a prepare() function");
+    &pkgbuild[start..]
+}
+
+#[test]
+fn aur_release_recipe_builds_exactly_like_the_in_tree_recipe() {
+    let in_tree = repo_file("packaging/arch/PKGBUILD");
+    let aur = repo_file("packaging/aur/tuxgate/PKGBUILD");
+    assert_eq!(
+        recipe_functions(&in_tree),
+        recipe_functions(&aur),
+        "packaging/aur/tuxgate/PKGBUILD has drifted from packaging/arch/PKGBUILD"
+    );
+    // Unlike the in-tree recipe, a published recipe must pin its source.
+    assert!(!aur.contains("sha256sums=('SKIP')"));
+    assert!(aur.contains("/releases/download/v$pkgver/"));
+}
+
+#[test]
+fn aur_recipes_share_dependencies_and_install_nothing_privileged() {
+    let in_tree = repo_file("packaging/arch/PKGBUILD");
+    let field = |text: &str, name: &str| -> String {
+        let start = text
+            .find(&format!("\n{name}=("))
+            .unwrap_or_else(|| panic!("no {name} array"));
+        let end = text[start..].find("\n)").map_or_else(
+            || text[start..].find(")\n").expect("array end") + start,
+            |offset| offset + start,
+        );
+        text[start..end].to_string()
+    };
+
+    for path in [
+        "packaging/aur/tuxgate/PKGBUILD",
+        "packaging/aur/tuxgate-git/PKGBUILD",
+    ] {
+        let recipe = repo_file(path);
+        assert_eq!(
+            field(&recipe, "optdepends"),
+            field(&in_tree, "optdepends"),
+            "{path}: optdepends differ from the in-tree recipe"
+        );
+        assert!(recipe.contains("depends=('glibc' 'libgcc')"), "{path}");
+        assert!(recipe.contains("license=('GPL-3.0-or-later')"), "{path}");
+        for forbidden in [
+            "install=",
+            "setuid",
+            "chmod 4",
+            "-m4755",
+            "systemd/system",
+            "polkit-1",
+            "/etc/",
+            "curl ",
+            "wget ",
+        ] {
+            assert!(
+                !recipe
+                    .lines()
+                    .filter(|line| !line.trim_start().starts_with('#'))
+                    .any(|line| line.contains(forbidden)),
+                "{path} must not contain {forbidden:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn aur_metadata_agrees_with_its_recipe() {
+    for (dir, name) in [("tuxgate", "tuxgate"), ("tuxgate-git", "tuxgate-git")] {
+        let recipe = repo_file(&format!("packaging/aur/{dir}/PKGBUILD"));
+        let srcinfo = repo_file(&format!("packaging/aur/{dir}/.SRCINFO"));
+        let value = |key: &str| -> String {
+            recipe
+                .lines()
+                .find_map(|line| line.strip_prefix(&format!("{key}=")))
+                .unwrap_or_else(|| panic!("{dir}: no {key}"))
+                .to_string()
+        };
+        assert!(srcinfo.starts_with(&format!("pkgbase = {name}\n")), "{dir}");
+        assert!(
+            srcinfo.contains(&format!("\tpkgver = {}\n", value("pkgver"))),
+            "{dir}"
+        );
+        assert!(
+            srcinfo.contains(&format!("\tpkgrel = {}\n", value("pkgrel"))),
+            "{dir}"
+        );
+        assert!(srcinfo.ends_with(&format!("\npkgname = {name}\n")), "{dir}");
+        if let Some(sum) = recipe
+            .lines()
+            .find_map(|line| line.strip_prefix("sha256sums=('"))
+            .and_then(|rest| rest.strip_suffix("')"))
+        {
+            assert!(
+                srcinfo.contains(&format!("\tsha256sums = {sum}\n")),
+                "{dir}"
+            );
+        }
+    }
+}
