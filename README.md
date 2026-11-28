@@ -83,6 +83,8 @@ On other distributions, `cargo build --release` produces `target/release/tuxgate
 
 ## Example
 
+Output abridged and wrapped for reading.
+
 ```text
 $ tuxgate check valorant
 VALORANT

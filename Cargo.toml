@@ -9,9 +9,6 @@ rust-version = "1.85"
 license = "GPL-3.0-or-later"
 authors = ["Tuxgate contributors"]
 repository = "https://github.com/LoanPleurmeauBonnin/tuxgate"
-description = "Unofficial companion for Riot Games titles on Linux: diagnostics, compatibility facts and dual-boot help. Does not bypass any anti-cheat."
-keywords = ["linux", "gaming", "diagnostics", "anti-cheat", "dual-boot"]
-categories = ["command-line-utilities"]
 
 [workspace.dependencies]
 tuxgate-core = { path = "crates/tuxgate-core", version = "0.1.0" }

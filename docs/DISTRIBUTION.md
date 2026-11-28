@@ -47,16 +47,11 @@ url="https://github.com/LoanPleurmeauBonnin/tuxgate"
 license=('GPL-3.0-or-later')
 depends=('glibc' 'libgcc')
 makedepends=('cargo')
-# optdepends: as in packaging/arch/PKGBUILD
+# optdepends and options: as in packaging/arch/PKGBUILD
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('<sha256 of the release tarball>')
 
-prepare() {
-  cd "$pkgname-$pkgver"
-  export RUSTUP_TOOLCHAIN=stable
-  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
-}
-# prepare(), build(), check() and package() exactly as in packaging/arch/PKGBUILD.
+# prepare(), build(), check() and package(): exactly as in packaging/arch/PKGBUILD.
 ```
 
 The `-git` variant uses `source=("git+$url.git")`, `sha256sums=('SKIP')`, a `pkgver()` function derived from `git describe`, and declares `provides=('tuxgate')` and `conflicts=('tuxgate')`.

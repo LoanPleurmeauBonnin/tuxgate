@@ -54,6 +54,7 @@ A CI container has no real firmware, TPM or boot manager. The `package` job vali
 | Unit and end-to-end tests | Run, passing | Windows 10 development machine; Linux in CI |
 | Cross-check for `x86_64-unknown-linux-gnu` | Run, passing | Windows 10 development machine |
 | Package build, install, upgrade, removal | Run by CI on every push; see the latest workflow run for the current result | Arch Linux and CachyOS containers |
+| Every command on a real Linux system | Run by CI on every push: a virtual machine (Ubuntu on Hyper-V), where the diagnostics correctly report the hypervisor, Secure Boot state and boot manager | GitHub-hosted runner |
 | Diagnostics on real CachyOS hardware | **Not run** | — |
 | `windows detect` on a real dual-boot machine | **Not run** | — |
 | `windows reboot` on a real machine | **Not run** | — |
